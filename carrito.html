@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Carrito de Compra - TERRACAF</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f4f4f4;
+      margin: 0;
+      padding: 2rem;
+      color: #333;
+    }
+    h1 {
+      text-align: center;
+      color: #4b2e0e;
+      margin-bottom: 2rem;
+    }
+    table {
+      width: 100%;
+      max-width: 800px;
+      margin: 0 auto 2rem auto;
+      border-collapse: collapse;
+      background: white;
+      box-shadow: 0 0 15px rgba(75,46,14,0.1);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    th, td {
+      padding: 1rem;
+      text-align: center;
+      border-bottom: 1px solid #ddd;
+    }
+    th {
+      background-color: #4b2e0e;
+      color: white;
+      font-weight: 600;
+    }
+    td button {
+      background-color: #4b2e0e;
+      border: none;
+      color: white;
+      padding: 0.5rem 0.8rem;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: background-color 0.3s;
+    }
+    td button:hover {
+      background-color: #6b4e1c;
+    }
+    input[type=number] {
+      width: 50px;
+      text-align: center;
+      font-size: 1rem;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+      padding: 0.25rem;
+    }
+    .total {
+      font-size: 1.5rem;
+      font-weight: 700;
+      text-align: right;
+      max-width: 800px;
+      margin: 0 auto 2rem auto;
+    }
+    .btn-pagar {
+      display: block;
+      width: 200px;
+      margin: 0 auto;
+      background-color: #f4a261;
+      color: #4b2e0e;
+      border: none;
+      padding: 1rem;
+      font-size: 1.2rem;
+      font-weight: 700;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background-color 0.3s;
+      text-align: center;
+      text-decoration: none;
+    }
+    .btn-pagar:hover {
+      background-color: #e76f51;
+      color: white;
+    }
+    .empty-carrito {
+      text-align: center;
+      font-size: 1.3rem;
+      margin-top: 3rem;
+      color: #666;
+    }
+  </style>
+</head>
+<body>
+  <h1>Tu Carrito de Compra</h1>
+  <table id="tabla-carrito">
+    <thead>
+      <tr>
+        <th>Producto</th>
+        <th>Precio unitario</th>
+        <th>Cantidad</th>
+        <th>Subtotal</th>
+        <th>Acciones</th>
+      </tr>
+    </thead>
+    <tbody>
+      <!-- Aquí se insertan filas -->
+    </tbody>
+  </table>
+
+  <div class="total" id="total-compra">Total: $0.00</div>
+
+  <button class="btn-pagar" onclick="pagar()">Pagar con Tarjeta</button>
+
+  <script>
+    let carrito = JSON.parse(localStorage.getItem('carrito')) || [];
+
+    const tablaBody = document.querySelector('#tabla-carrito tbody');
+    const totalCompra = document.getElementById('total-compra');
+
+    function renderCarrito() {
+      tablaBody.innerHTML = '';
+      if (carrito.length === 0) {
+        tablaBody.innerHTML = '<tr><td colspan="5" class="empty-carrito">Tu carrito está vacío.</td></tr>';
+        totalCompra.textContent = 'Total: $0.00';
+        return;
+      }
+      let total = 0;
+      carrito.forEach((item, index) => {
+        const subtotal = item.precio * item.cantidad;
+        total += subtotal;
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td>${item.nombre}</td>
+          <td>$${item.precio.toFixed(2)}</td>
+          <td>
+            <input type="number" min="1" value="${item.cantidad}" onchange="actualizarCantidad(${index}, this.value)" />
+          </td>
+          <td>$${subtotal.toFixed(2)}</td>
+          <td><button onclick="eliminarProducto(${index})">Eliminar</button></td>
+        `;
+        tablaBody.appendChild(row);
+      });
+      totalCompra.textContent = `Total: $${total.toFixed(2)}`;
+    }
+
+    function actualizarCantidad(index, valor) {
+      let cantidad = parseInt(valor);
+      if (isNaN(cantidad) || cantidad < 1) cantidad = 1;
+      carrito[index].cantidad = cantidad;
+      localStorage.setItem('carrito', JSON.stringify(carrito));
+      renderCarrito();
+    }
+
+    function eliminarProducto(index) {
+      carrito.splice(index, 1);
+      localStorage.setItem('carrito', JSON.stringify(carrito));
+      renderCarrito();
+    }
+
+    function pagar() {
+      if(carrito.length === 0) {
+        alert('Tu carrito está vacío.');
+        return;
+      }
+      alert('Proceso de pago simulado. Gracias por tu compra.');
+      localStorage.removeItem('carrito');
+      window.location.href = 'index.html';
+    }
+
+    renderCarrito();
+  </script>
+</body>
+</html>
+
